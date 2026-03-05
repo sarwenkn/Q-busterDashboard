@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QBuster Callback Dashboard </title>
+  <meta name="description" content="Storytelling dashboard for QBuster callbacks: productive vs unproductive outcomes by language, schedule, status, and operational drivers." />
+  <meta property="og:title" content="QBuster Callback Story Dashboard" />
+  <meta property="og:description" content="Understand productive vs unproductive outcomes by bot language and activation schedule." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_US" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body class="theme-light">
+  <header class="hero" role="banner">
+    <div class="hero-copy">
+      <p class="eyebrow">Customer Operations Intelligence</p>
+      <h1>QBuster Callback Dashboard</h1>
+      <div id="dataStatus" class="status-chip" aria-live="polite">No data loaded.</div>
+    </div>
+    <div class="hero-actions" aria-label="Primary actions">
+      <button id="fetchBtn" class="btn btn-primary">Load Live Data</button>
+      <button id="exportInsightsBtn" class="btn btn-secondary">Export Insights</button>
+      <button id="resetFiltersBtn" class="btn btn-ghost">Reset</button>
+      <button id="themeToggleBtn" class="btn btn-ghost" aria-label="Toggle color theme">Toggle Theme</button>
+    </div>
+  </header>
+
+  <nav class="story-nav" aria-label="Story navigation">
+    <a href="#overview">Overview</a>
+    <a href="#productivity">Productivity</a>
+    <a href="#drivers">Topic Details</a>
+  </nav>
+
+  <section class="filter-shell" aria-label="Filters">
+    <details id="filterDetails">
+      <summary>Smart Filters</summary>
+      <div class="filter-grid">
+        <div>
+          <label for="startDate">Created from</label>
+          <input id="startDate" type="date" />
+        </div>
+        <div>
+          <label for="endDate">Created to</label>
+          <input id="endDate" type="date" />
+        </div>
+
+        <div>
+          <label for="categoryFilter">Category</label>
+          <select id="categoryFilter" multiple></select>
+        </div>
+        <div>
+          <label for="subCategoryFilter">Sub-category</label>
+          <select id="subCategoryFilter" multiple></select>
+        </div>
+
+        <div>
+          <label for="botFilter">Bot ID</label>
+          <select id="botFilter" multiple></select>
+        </div>
+        <div>
+          <label for="botLanguageFilter">Bot Language</label>
+          <select id="botLanguageFilter" multiple></select>
+        </div>
+        <div>
+          <label for="botScheduleFilter">Bot Schedule</label>
+          <select id="botScheduleFilter" multiple></select>
+        </div>
+
+        <div>
+          <label for="statusFilter">Status</label>
+          <select id="statusFilter" multiple></select>
+        </div>
+        <div>
+          <label for="productivityFilter">Productivity</label>
+          <select id="productivityFilter" multiple></select>
+        </div>
+        <div>
+          <label for="sentimentFilter">Sentiment</label>
+          <select id="sentimentFilter" multiple></select>
+        </div>
+
+        <div class="filter-search">
+          <label for="searchInput">Search</label>
+          <input id="searchInput" type="text" placeholder="ticket_id, transcript, conversation_id, phone" />
+        </div>
+
+      </div>
+      <div id="activeFilterPills" class="filter-pills" aria-live="polite"></div>
+    </details>
+  </section>
+
+  <main id="mainContent">
+    <section id="overview" class="story-section" aria-labelledby="overviewTitle">
+      <header class="section-head">
+        <h2 id="overviewTitle">Overview</h2>
+        <p>Whats happening right now across volume, timing, and broad customer demand.</p>
+      </header>
+      <div id="kpiGrid" class="kpi-grid"></div>
+      <div class="panel-grid two-col">
+        <article class="panel-card">
+          <h3>Daily Call Volumes</h3>
+          <p class="microcopy">Based on bot_id mapping: Bot 001/002 = Before 6pm, Bot 003/004 = After 6pm.</p>
+          <canvas id="dailyScheduleVolumeChart"></canvas>
+          <div id="dailyScheduleVolumeEmpty" class="empty-state hidden">No valid dated rows for mapped bot schedules.</div>
+        </article>
+        <article class="panel-card">
+          <h3>Volume by Hour</h3>
+          <p class="microcopy">24-hour pattern split by productive vs unproductive.</p>
+          <canvas id="hourVolumeChart"></canvas>
+        </article>
+        <article class="panel-card">
+          <h3 id="categoryChartTitle">Volume by Category</h3>
+          <p class="microcopy">Click a category bar to drill into its sub-categories.</p>
+          <button id="categoryDrillBackBtn" class="btn btn-ghost hidden" type="button">Back to Categories</button>
+          <canvas id="categoryChart"></canvas>
+        </article>
+        <article class="panel-card">
+          <h3>Sentiment x Productive/Unproductive</h3>
+          <p class="microcopy">Sentiment mix split across productive and unproductive outcomes.</p>
+          <canvas id="sentimentProductivityChart"></canvas>
+        </article>
+      </div>
+    </section>
+
+    <section id="productivity" class="story-section" aria-labelledby="productivityTitle">
+      <header class="section-head">
+        <h2 id="productivityTitle">Productivity</h2>
+        <p>Why outcomes differ by language, schedule, status, and time.</p>
+      </header>
+      <div class="panel-grid two-col">
+        <article class="panel-card">
+          <h3>Productivity Split</h3>
+          <canvas id="productivitySplitChart"></canvas>
+        </article>
+        <article class="panel-card">
+          <h3>Productivity by Schedule</h3>
+          <canvas id="productivityScheduleChart"></canvas>
+        </article>
+        <article class="panel-card">
+          <h3>Unproductive Reasons Volume</h3>
+          <canvas id="unproductiveReasonChart"></canvas>
+        </article>
+      </div>
+    </section>
+
+    <section id="drivers" class="story-section" aria-labelledby="driversTitle">
+      <header class="section-head">
+        <h2 id="driversTitle">Topic Details</h2>
+        <p>Where unproductive volume is concentrated and which combinations are risky.</p>
+      </header>
+      <article class="panel-card table-card">
+        <h3>Analytics Table</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Sub-category</th>
+                <th>Volume</th>
+                <th>Productive rate</th>
+                <th>Unproductive rate</th>
+                <th>Ticket rate</th>
+                <th>Top unproductive status</th>
+              </tr>
+            </thead>
+            <tbody id="driversBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section id="records" class="story-section" aria-labelledby="recordsTitle">
+      <header class="section-head">
+        <h2 id="recordsTitle">Records</h2>
+        <p>Trace individual conversations. Click any row to inspect full details.</p>
+      </header>
+      <div class="records-toolbar">
+        <span id="recordCount" class="pill">0 rows</span>
+        <label for="pageSize">Rows/page</label>
+        <select id="pageSize">
+          <option value="10">10</option>
+          <option value="25" selected>25</option>
+          <option value="50">50</option>
+        </select>
+        <div id="pageInfo">Page 1 / 1</div>
+        <button id="prevPageBtn" class="btn btn-ghost">Prev</button>
+        <button id="nextPageBtn" class="btn btn-ghost">Next</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="createdAtTs">created_at</th>
+              <th data-sort="category">category</th>
+              <th data-sort="sub_category">sub_category</th>
+              <th data-sort="sentiment">sentiment</th>
+              <th data-sort="ticket_id">ticket_id</th>
+              <th data-sort="ticketCreatedBool">ticket_created</th>
+              <th data-sort="bot_id">bot_id</th>
+              <th data-sort="bot_language">bot_language</th>
+              <th data-sort="bot_schedule">bot_schedule</th>
+              <th data-sort="productivity">productivity</th>
+              <th data-sort="status">status</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody"></tbody>
+        </table>
+      </div>
+      <div id="recordsEmpty" class="empty-state">No rows to show. Load data or broaden filters.</div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p id="loadMessage">Ready. Load live data to start story analysis.</p>
+  </footer>
+
+  <div id="drawerOverlay" class="drawer-overlay hidden"></div>
+  <aside id="storyDrawer" class="story-drawer" aria-live="polite" aria-label="Detail drawer">
+    <div class="drawer-head">
+      <div>
+        <p id="drawerType" class="eyebrow">Details</p>
+        <h3 id="drawerTitle">No selection</h3>
+      </div>
+      <button id="closeDrawerBtn" class="btn btn-ghost">Close</button>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+  </aside>
+
+  <div id="chartFullscreenOverlay" class="fs-overlay hidden" aria-hidden="true">
+    <section id="chartFullscreenPanel" class="fs-panel" role="dialog" aria-modal="true" aria-labelledby="fsTitle">
+      <header id="chartFullscreenDragHandle" class="fs-head">
+        <h3 id="fsTitle">Chart Fullscreen</h3>
+        <div class="fs-actions">
+          <button id="fsCategoryBackBtn" class="btn chart-tool-btn hidden" type="button" aria-label="Back to categories">Back to Categories</button>
+          <button id="fsZoomInBtn" class="btn chart-tool-btn" type="button" aria-label="Zoom in">Zoom +</button>
+          <button id="fsZoomOutBtn" class="btn chart-tool-btn" type="button" aria-label="Zoom out">Zoom -</button>
+          <button id="fsZoomResetBtn" class="btn chart-tool-btn" type="button" aria-label="Reset zoom">Reset</button>
+          <button id="fsCloseBtn" class="btn chart-tool-btn" type="button" aria-label="Close fullscreen">Close</button>
+        </div>
+      </header>
+      <div id="fsBody" class="fs-body">
+        <canvas id="fsChartCanvas"></canvas>
+      </div>
+    </section>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
